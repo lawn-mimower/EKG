@@ -1,0 +1,421 @@
+╔══════════════════════════════════════════════════════════════════════════╗
+║     COGNITIVE KNOWLEDGE FABRIC PoC - COLD START INSTRUCTIONS             ║
+║                    Complete Setup from Scratch                           ║
+╚══════════════════════════════════════════════════════════════════════════╝
+
+================================================================================
+📋 PREREQUISITES (Install These First)
+================================================================================
+
+1. Docker Desktop - https://www.docker.com/products/docker-desktop
+   - Make sure Docker is running before proceeding
+
+2. Python 3.9+ - https://www.python.org/downloads/
+   - Verify: python --version
+
+3. Google Gemini API Key - https://makersuite.google.com/app/apikey
+   - Free tier available
+   - Keep this key ready
+
+
+================================================================================
+🚀 STEP-BY-STEP COLD START PROCEDURE
+================================================================================
+
+STEP 1: Navigate to Project Directory
+--------------------------------------
+cd /Users/mihirmohite/EKG
+
+
+STEP 2: Configure Environment Variables
+----------------------------------------
+# Create .env file from template
+cp .env.example .env
+
+# Edit .env file and update:
+nano .env
+# OR
+open .env
+
+# Set your Gemini API key:
+GEMINI_API_KEY=your_actual_api_key_here
+
+# Verify MySQL configuration (should be):
+MYSQL_HOST=127.0.0.1
+MYSQL_DB=ekg_db
+MYSQL_USER=root
+MYSQL_PASSWORD=1111
+MYSQL_PORT=3307
+
+# Save and close the file
+
+
+STEP 3: Start Docker Containers
+--------------------------------
+# Start MySQL and Neo4j containers
+docker-compose up -d
+
+# Verify containers are running
+docker ps
+
+# You should see:
+# - ekg_mysql (port 3307)
+# - ekg_neo4j (ports 7474, 7687)
+
+# Wait 20 seconds for MySQL to fully initialize
+sleep 20
+
+
+STEP 4: Initialize MySQL Database
+----------------------------------
+# Load the database schema and sample data
+docker exec -i ekg_mysql mysql -u root -p1111 ekg_db < sql_setup.sql
+
+# Verify tables were created
+docker exec ekg_mysql mysql -u root -p1111 ekg_db -e "SHOW TABLES;"
+
+# Expected output:
+# +------------------+
+# | Tables_in_ekg_db |
+# +------------------+
+# | employees        |
+# | project_managers |
+# | projects         |
+# +------------------+
+
+# Check sample data
+docker exec ekg_mysql mysql -u root -p1111 ekg_db -e "SELECT * FROM employees;"
+
+
+STEP 5: Install Python Dependencies
+------------------------------------
+# Optional but recommended: Create virtual environment
+python -m venv venv
+source venv/bin/activate  # Mac/Linux
+# OR
+venv\Scripts\activate     # Windows
+
+# Install all required packages
+pip install -r requirements.txt
+
+# Packages installed:
+# - streamlit
+# - mysql-connector-python
+# - neo4j
+# - google-generativeai
+# - pyvis
+# - python-dotenv
+# - networkx
+
+
+STEP 6: Verify Setup (Optional but Recommended)
+------------------------------------------------
+python verify_setup.py
+
+# This will check:
+# ✅ .env file configuration
+# ✅ Data files exist
+# ✅ Docker containers running
+# ✅ Python packages installed
+# ✅ MySQL connection
+# ✅ Neo4j connection
+
+
+STEP 7: Run the Application
+----------------------------
+streamlit run app.py
+
+# The app will open in your browser at:
+# http://localhost:8501
+
+
+STEP 8: Build the Knowledge Graph
+----------------------------------
+In the Streamlit app:
+
+1. Click "🔨 Build EKG" button
+
+2. Wait for ingestion (10-20 seconds)
+
+3. You should see success messages:
+   ✅ Neo4j database cleared
+   ✅ Ingested 8 employees from MySQL
+   ✅ Ingested 4 projects from MySQL
+   ✅ Created 4 IS_MANAGER_OF relationships
+   ✅ Ingested 7 tasks from JSON
+   ✅ Processed meeting_notes_2025-11-04.txt: 3 entities, 9 relationships
+   ✅ EKG Built Successfully!
+
+
+STEP 9: Test with Sample Questions
+-----------------------------------
+Try these questions:
+
+1. "Which female employee manages the most projects?"
+   Expected: Sarah Johnson (manages 2 projects)
+
+2. "What concerns were raised in project alpha and by whom?"
+   Expected: Timeline concern by Jane Doe
+
+3. "Who attended the meeting on November 4th?"
+   Expected: Jane Doe, Bob Smith, Mark Wilson
+
+4. "What tasks are assigned to Mark Wilson?"
+   Expected: Build auth module
+
+5. "Show me all concerns about Project Phoenix"
+   Expected: Resourcing concern by Bob Smith
+
+
+================================================================================
+🔧 TROUBLESHOOTING
+================================================================================
+
+Problem: "Access Denied" Error
+-------------------------------
+Solution:
+# Restart containers with volume cleanup
+docker-compose down -v
+docker-compose up -d
+sleep 20
+docker exec -i ekg_mysql mysql -u root -p1111 ekg_db < sql_setup.sql
+
+
+Problem: Port 3306 Already in Use
+----------------------------------
+Solution: You have native MySQL running
+# Check what's using port 3306
+lsof -i :3306
+
+# Stop native MySQL
+brew services stop mysql
+# OR
+sudo /usr/local/mysql/support-files/mysql.server stop
+
+
+Problem: Docker Not Running
+----------------------------
+Solution:
+1. Open Docker Desktop application
+2. Wait for it to fully start
+3. Run: docker-compose up -d
+
+
+Problem: Python Package Installation Stuck
+-------------------------------------------
+Solution:
+# Cancel with Ctrl+C
+# Install packages individually:
+pip install streamlit==1.29.0
+pip install neo4j==5.14.1
+pip install google-generativeai==0.3.2
+pip install pyvis==0.3.2
+pip install python-dotenv==1.0.0
+pip install networkx==3.2.1
+pip install mysql-connector-python==8.3.0
+
+
+Problem: "Query returned no results"
+-------------------------------------
+Solution:
+1. Verify data was ingested: Click "Build EKG" again
+2. Check Neo4j browser: http://localhost:7474
+   Username: neo4j
+   Password: password
+   Run: MATCH (n) RETURN count(n)
+3. Make sure Gemini API key is valid
+
+
+Problem: Graph Visualization Not Showing
+-----------------------------------------
+Solution:
+1. Make sure you clicked "Ask" button and query succeeded
+2. Refresh the browser
+3. Check browser console for errors (F12)
+
+
+================================================================================
+🛑 SHUTTING DOWN THE SYSTEM
+================================================================================
+
+# Stop the Streamlit app
+Press Ctrl+C in the terminal
+
+# Stop Docker containers
+docker-compose down
+
+# To completely remove data and start fresh
+docker-compose down -v
+
+
+================================================================================
+🔄 RESTARTING AFTER SHUTDOWN
+================================================================================
+
+# If containers are stopped, just start them:
+docker-compose up -d
+sleep 20
+
+# If you removed volumes (-v), reinitialize MySQL:
+docker exec -i ekg_mysql mysql -u root -p1111 ekg_db < sql_setup.sql
+
+# Run the app
+streamlit run app.py
+
+# Rebuild the knowledge graph
+Click "Build EKG" in the UI
+
+
+================================================================================
+📊 ACCESSING THE DATABASES DIRECTLY
+================================================================================
+
+MySQL via Command Line:
+-----------------------
+docker exec -it ekg_mysql mysql -u root -p1111 ekg_db
+
+# Then run SQL commands:
+SHOW TABLES;
+SELECT * FROM employees;
+exit;
+
+
+MySQL via MySQL Workbench:
+---------------------------
+Connection Name: EKG_Local
+Hostname: 127.0.0.1
+Port: 3307
+Username: root
+Password: 1111
+Default Schema: ekg_db
+
+
+Neo4j Browser:
+--------------
+URL: http://localhost:7474
+Username: neo4j
+Password: password
+
+# Sample Cypher queries:
+MATCH (n) RETURN n LIMIT 25;
+MATCH (e:Employee) RETURN e;
+MATCH (e:Employee)-[r:IS_MANAGER_OF]->(p:Project) RETURN e, r, p;
+
+
+================================================================================
+📁 PROJECT FILE STRUCTURE
+================================================================================
+
+EKG/
+├── app.py                          # Main Streamlit application
+├── requirements.txt                # Python dependencies
+├── docker-compose.yml              # Docker infrastructure
+├── .env                           # Environment variables (YOUR CONFIG)
+├── .env.example                   # Template
+├── sql_setup.sql                  # MySQL schema and sample data
+├── data/
+│   ├── tasks.json                 # Semi-structured task data
+│   └── meeting_notes_2025-11-04.txt  # Unstructured meeting notes
+├── README.md                      # Full documentation
+├── QUICKSTART.md                  # 5-minute setup guide
+├── PROJECT_SUMMARY.md             # Project overview
+├── verify_setup.py                # Setup verification script
+└── COLD_START_GUIDE.txt          # THIS FILE
+
+
+================================================================================
+🎯 KEY FEATURES OF THE SYSTEM
+================================================================================
+
+1. Multi-Source Data Ingestion
+   - MySQL (structured relational data)
+   - JSON (semi-structured task data)
+   - TXT (unstructured documents with AI extraction)
+
+2. AI-Powered Entity Extraction
+   - Uses Google Gemini to extract entities from meeting notes
+   - Automatically creates graph relationships
+
+3. Natural Language Querying
+   - Ask questions in plain English
+   - Gemini converts to Cypher queries
+   - Receives full knowledge graph for context
+
+4. Full Source Provenance
+   - Every node tracks its origin (mysql/*, data/*)
+   - All answers cite sources used
+
+5. Interactive Graph Visualization
+   - PyVis-powered interactive graphs
+   - Color-coded by entity type
+   - Hover for details
+
+
+================================================================================
+💡 BEST PRACTICES
+================================================================================
+
+1. Always run "Build EKG" after:
+   - First startup
+   - Adding new data files
+   - Modifying data sources
+   - Clearing the graph
+
+2. Monitor Docker resources:
+   - MySQL and Neo4j use memory
+   - Close when not in use to free resources
+
+3. Keep .env file private:
+   - Never commit to Git
+   - Contains API keys
+
+4. Backup important data:
+   - Export Neo4j data if needed
+   - Keep MySQL dumps
+
+5. Update dependencies periodically:
+   - pip install --upgrade -r requirements.txt
+
+
+================================================================================
+📞 SUPPORT & RESOURCES
+================================================================================
+
+Full Documentation:  README.md
+Quick Setup:         QUICKSTART.md
+Project Overview:    PROJECT_SUMMARY.md
+
+Neo4j Docs:          https://neo4j.com/docs/
+Streamlit Docs:      https://docs.streamlit.io/
+Gemini API Docs:     https://ai.google.dev/docs
+Cypher Guide:        https://neo4j.com/docs/cypher-manual/
+
+
+================================================================================
+✅ VERIFICATION CHECKLIST
+================================================================================
+
+Before considering the system "running", verify:
+
+□ Docker Desktop is running
+□ .env file exists with valid Gemini API key
+□ Containers started: docker ps shows ekg_mysql and ekg_neo4j
+□ MySQL initialized: SHOW TABLES; returns 3 tables
+□ Python packages installed: pip list | grep streamlit
+□ Streamlit app opens in browser
+□ "Build EKG" completes successfully
+□ Sample question returns results
+□ Graph visualization displays
+
+
+================================================================================
+
+                    🎉 SYSTEM READY FOR USE! 🎉
+
+    For detailed documentation, see README.md
+    For troubleshooting, check the TROUBLESHOOTING section above
+
+================================================================================
+Last Updated: 2025-11-05
+Version: 2.0 (MySQL Edition with Full KG Context)
+================================================================================

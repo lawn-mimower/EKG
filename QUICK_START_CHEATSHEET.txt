@@ -1,0 +1,107 @@
+╔══════════════════════════════════════════════════════════════════════════╗
+║          🚀 COGNITIVE KNOWLEDGE FABRIC - QUICK START CHEATSHEET          ║
+╚══════════════════════════════════════════════════════════════════════════╝
+
+================================================================================
+⚡ FASTEST COLD START (5 Commands)
+================================================================================
+
+1. cp .env.example .env          # Then edit and add your Gemini API key
+2. docker-compose up -d          # Start MySQL + Neo4j
+3. sleep 20                      # Wait for MySQL initialization
+4. docker exec -i ekg_mysql mysql -u root -p1111 ekg_db < sql_setup.sql
+5. streamlit run app.py          # Launch the app → Click "Build EKG"
+
+================================================================================
+🔄 RESTART AFTER SHUTDOWN
+================================================================================
+
+docker-compose up -d
+sleep 20
+streamlit run app.py
+# Then click "Build EKG" in the UI
+
+================================================================================
+🛑 SHUTDOWN
+================================================================================
+
+Ctrl+C                          # Stop Streamlit
+docker-compose down             # Stop containers
+docker-compose down -v          # Stop + delete data (full reset)
+
+================================================================================
+🔍 CHECK STATUS
+================================================================================
+
+docker ps                       # See running containers
+docker-compose logs mysql       # View MySQL logs
+docker-compose logs neo4j       # View Neo4j logs
+python verify_setup.py          # Run full system check
+
+================================================================================
+💾 DATABASE ACCESS
+================================================================================
+
+MySQL (Terminal):
+  docker exec -it ekg_mysql mysql -u root -p1111 ekg_db
+
+MySQL (Workbench):
+  Host: 127.0.0.1  Port: 3307  User: root  Password: 1111
+
+Neo4j (Browser):
+  http://localhost:7474
+  User: neo4j  Password: password
+
+================================================================================
+📊 SAMPLE QUERIES TO TEST
+================================================================================
+
+1. "Which female employee manages the most projects?"
+2. "What concerns were raised in project alpha and by whom?"
+3. "Who attended the meeting on November 4th?"
+4. "What tasks are assigned to Mark Wilson?"
+5. "Show me all concerns about Project Phoenix"
+
+================================================================================
+🔧 COMMON FIXES
+================================================================================
+
+Access Denied:
+  docker-compose down -v && docker-compose up -d
+  sleep 20
+  docker exec -i ekg_mysql mysql -u root -p1111 ekg_db < sql_setup.sql
+
+Port 3306 Conflict:
+  brew services stop mysql
+  # Then restart: docker-compose up -d
+
+No Results:
+  Click "Build EKG" again in the UI
+
+================================================================================
+📁 KEY FILES
+================================================================================
+
+.env                           - Your configuration (Gemini API key)
+docker-compose.yml             - Database infrastructure
+sql_setup.sql                  - MySQL schema + sample data
+data/tasks.json               - Task data
+data/meeting_notes_*.txt      - Meeting notes
+app.py                        - Main application
+
+================================================================================
+🎯 PORT REFERENCE
+================================================================================
+
+3307   MySQL Database
+7474   Neo4j Browser (HTTP)
+7687   Neo4j Bolt Protocol
+8501   Streamlit Web UI
+
+================================================================================
+📞 MORE INFO
+================================================================================
+
+Full Guide:      COLD_START_GUIDE.txt
+Documentation:   README.md
+Quick Setup:     QUICKSTART.md

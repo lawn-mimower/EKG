@@ -1,0 +1,52 @@
+[
+  {
+    "project_id": "P-ALPHA",
+    "tasks": [
+      {
+        "task_id": "A-101",
+        "task_name": "Define API specs",
+        "assigned_to_emp_id": 102
+      },
+      {
+        "task_id": "A-102",
+        "task_name": "Build auth module",
+        "assigned_to_emp_id": 103
+      },
+      {
+        "task_id": "A-103",
+        "task_name": "Implement user dashboard",
+        "assigned_to_emp_id": 105
+      }
+    ]
+  },
+  {
+    "project_id": "P-PHOENIX",
+    "tasks": [
+      {
+        "task_id": "P-101",
+        "task_name": "Compliance review",
+        "assigned_to_emp_id": 101
+      },
+      {
+        "task_id": "P-102",
+        "task_name": "Security audit",
+        "assigned_to_emp_id": 106
+      }
+    ]
+  },
+  {
+    "project_id": "P-GAMMA",
+    "tasks": [
+      {
+        "task_id": "G-101",
+        "task_name": "Market analysis",
+        "assigned_to_emp_id": 104
+      },
+      {
+        "task_id": "G-102",
+        "task_name": "User research",
+        "assigned_to_emp_id": 107
+      }
+    ]
+  }
+]

@@ -1,0 +1,13 @@
+Meeting on Project Alpha (P-ALPHA), November 4th, 2025.
+Attendees: Jane Doe (emp_id 102) from Engineering, Bob Smith (emp_id 101) from Legal, and new intern Mark Wilson (emp_id 103).
+
+Agenda was to review the 'Build auth module' (task A-102). Jane Doe (102) raised a significant concern: the timeline for task A-102 is unrealistic and will likely cause a project slip. This is a Timeline-related concern.
+
+Bob Smith (101) raised a separate compliance concern. The 'Compliance review' (task P-101) for Project Phoenix is not his team's only priority, and the legal team is understaffed. This creates a Resourcing risk. He noted this concern is about the Project Phoenix (P-PHOENIX) compliance task.
+
+Mark Wilson (103) mentioned he's excited to work on the auth module and is ready to support Jane Doe on task A-102.
+
+Action items:
+- Jane Doe to provide revised timeline estimates for A-102 by end of week
+- Bob Smith to escalate resourcing concerns to management
+- Follow-up meeting scheduled for next Monday
